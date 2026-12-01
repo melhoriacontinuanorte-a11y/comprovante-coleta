@@ -42,6 +42,11 @@
             margin-bottom: 20px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
         }
         .botoes-acao { display: flex; gap: 15px; justify-content: center; margin-bottom: 30px; }
+        label[for="codigo-coleta"] { display: block; margin-bottom: 6px; font-weight: bold; }
+        #codigo-coleta {
+            width: 100%; max-width: 28rem; padding: 10px; margin-bottom: 20px;
+            border: 1px solid var(--border-color); border-radius: 5px; font-size: 16px;
+        }
         button {
             padding: 12px 25px; font-size: 16px; font-weight: bold; color: #fff;
             border: none; border-radius: 5px; cursor: pointer; transition: background 0.3s, transform 0.1s;
@@ -167,6 +172,8 @@
         <div id="pwa-status"></div>
         
         <textarea id="texto-entrada" placeholder="Cole o conteúdo bruto aqui..."></textarea>
+        <label for="codigo-coleta">Código da coleta (opcional)</label>
+        <input id="codigo-coleta" type="text" autocomplete="off" placeholder="Em branco, usa o número do texto colado">
         
         <div class="botoes-acao">
             <button id="btn-limpar">LIMPAR</button>
@@ -239,6 +246,7 @@
             const btnAgoraNao = document.getElementById('btn-agora-nao');
             const installBanner = document.getElementById('install-banner');
             const textoEntrada = document.getElementById('texto-entrada');
+            const codigoColeta = document.getElementById('codigo-coleta');
             const feedbackContainer = document.getElementById('feedback-container');
             const docFinal = document.getElementById('documento-final');
             const previewWrapper = document.getElementById('preview-wrapper');
@@ -272,6 +280,7 @@
 
             btnLimpar.addEventListener('click', () => {
                 textoEntrada.value = '';
+                codigoColeta.value = '';
                 feedbackContainer.style.display = 'none';
                 previewWrapper.style.display = 'none';
                 acoesResultado.style.display = 'none';
@@ -292,6 +301,8 @@
                     return;
                 }
 
+                const codigoManual = codigoColeta.value.trim();
+                if (codigoManual) dadosExtraidos.coleta.numero = codigoManual;
                 dadosAtuais = dadosExtraidos;
                 numeroColetaAtual = dadosExtraidos.coleta.numero.replace(/[^a-zA-Z0-9]/g, '-');
                 renderizarDocumento(dadosExtraidos);
@@ -941,7 +952,7 @@
                             <p style="font-size: 11px; margin: 4px 0 0 0;">Documento de Conferência de Pneus</p>
                         </td>
                         <td style="width: 32%; padding: 8px; vertical-align: middle; text-align: right; border: none; font-size: 11px;">
-                            <div style="margin-bottom: 4px;"><strong>Nº Coleta:</strong> ${dados.coleta.numero}</div>
+                            <div style="margin-bottom: 4px;"><strong>Nº Coleta:</strong> <span data-numero-coleta></span></div>
                             <div style="margin-bottom: 4px;"><strong>Data:</strong> ${dados.coleta.data}</div>
                             <div><strong>NF:</strong> ${dados.coleta.nf}</div>
                         </td>
@@ -1028,6 +1039,7 @@
                     </div>
                 </div>
             `;
+            docFinal.querySelector('[data-numero-coleta]').textContent = dados.coleta.numero;
         }
 
         function exibirFeedback(dados) {
@@ -1038,7 +1050,7 @@
             let html = `
                 <h3>✓ Comprovante processado com sucesso</h3>
                 <ul>
-                    <li><strong>Coleta:</strong> ${dados.coleta.numero}</li>
+                    <li><strong>Coleta:</strong> <span data-numero-coleta></span></li>
                     <li><strong>Cliente:</strong> ${dados.coleta.clienteNome}</li>
                     <li><strong>Pneus identificados:</strong> ${dados.coleta.quantidade}</li>
                 </ul>
@@ -1049,6 +1061,7 @@
             }
 
             fb.innerHTML = html;
+            fb.querySelector('[data-numero-coleta]').textContent = dados.coleta.numero;
             fb.style.display = 'block';
         }
     </script>
