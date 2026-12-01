@@ -42,11 +42,6 @@
             margin-bottom: 20px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
         }
         .botoes-acao { display: flex; gap: 15px; justify-content: center; margin-bottom: 30px; }
-        label[for="codigo-coleta"] { display: block; margin-bottom: 6px; font-weight: bold; }
-        #codigo-coleta {
-            width: 100%; max-width: 28rem; padding: 10px; margin-bottom: 20px;
-            border: 1px solid var(--border-color); border-radius: 5px; font-size: 16px;
-        }
         button {
             padding: 12px 25px; font-size: 16px; font-weight: bold; color: #fff;
             border: none; border-radius: 5px; cursor: pointer; transition: background 0.3s, transform 0.1s;
@@ -172,8 +167,6 @@
         <div id="pwa-status"></div>
         
         <textarea id="texto-entrada" placeholder="Cole o conteúdo bruto aqui..."></textarea>
-        <label for="codigo-coleta">Código da coleta (opcional)</label>
-        <input id="codigo-coleta" type="text" autocomplete="off" placeholder="Em branco, usa o número do texto colado">
         
         <div class="botoes-acao">
             <button id="btn-limpar">LIMPAR</button>
@@ -246,7 +239,6 @@
             const btnAgoraNao = document.getElementById('btn-agora-nao');
             const installBanner = document.getElementById('install-banner');
             const textoEntrada = document.getElementById('texto-entrada');
-            const codigoColeta = document.getElementById('codigo-coleta');
             const feedbackContainer = document.getElementById('feedback-container');
             const docFinal = document.getElementById('documento-final');
             const previewWrapper = document.getElementById('preview-wrapper');
@@ -280,7 +272,6 @@
 
             btnLimpar.addEventListener('click', () => {
                 textoEntrada.value = '';
-                codigoColeta.value = '';
                 feedbackContainer.style.display = 'none';
                 previewWrapper.style.display = 'none';
                 acoesResultado.style.display = 'none';
@@ -301,8 +292,15 @@
                     return;
                 }
 
-                const codigoManual = codigoColeta.value.trim();
-                if (codigoManual) dadosExtraidos.coleta.numero = codigoManual;
+                const codigoSGA = window.prompt(
+                    'Informe o código da coleta do SGA. Para usar o número do texto colado, deixe em branco e toque em OK.'
+                );
+                if (codigoSGA === null) return;
+                if (codigoSGA.trim()) {
+                    dadosExtraidos.coleta.numero = codigoSGA.trim();
+                } else {
+                    alert('Código da coleta diferente do que é registrado no SGA');
+                }
                 dadosAtuais = dadosExtraidos;
                 numeroColetaAtual = dadosExtraidos.coleta.numero.replace(/[^a-zA-Z0-9]/g, '-');
                 renderizarDocumento(dadosExtraidos);
